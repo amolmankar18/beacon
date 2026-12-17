@@ -82,3 +82,23 @@ exports.resolve = asyncHandler(async (req, res) => {
 
   res.json({ success: true, incident: await populate(Incident.findById(updated._id)) });
 });
+
+
+exports.updatePostMortem = asyncHandler(async (req, res) => {
+  const incident = await Incident.findById(req.params.id);
+  if (!incident) throw new ApiError(404, 'Incident not found');
+  if (incident.isOpen) {
+    throw new ApiError(409, 'Post-mortem can only be edited after the incident is resolved');
+  }
+  if (!canAct(req.user, incident)) {
+    throw new ApiError(403, 'Only the assigned engineer or an admin can edit the post-mortem');
+  }
+
+  const { summary, rootCause, actionItems } = req.body;
+  if (summary !== undefined) incident.postMortem.summary = summary;
+  if (rootCause !== undefined) incident.postMortem.rootCause = rootCause;
+  if (actionItems !== undefined) incident.postMortem.actionItems = actionItems;
+  await incident.save();
+
+  res.json({ success: true, postMortem: incident.postMortem });
+});

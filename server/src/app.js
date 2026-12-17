@@ -27,5 +27,7 @@ app.use('/api/alerts', require('./routes/alertRoutes'));
 app.use('/api/incidents', require('./routes/incidentRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
 
+app.use('/api/stats', require('./routes/statsRoutes'));
+
 app.use(notFound);
 app.use(errorHandler);
