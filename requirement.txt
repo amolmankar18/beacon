@@ -1,0 +1,17 @@
+# This project is a Node.js application; install these with npm, not pip.
+# Backend dependencies (server/package.json)
+bcryptjs@^3.0.3
+cors@^2.8.6
+dotenv@^18.0.10
+express@^5.3.0
+express-validator@^7.3.2
+helmet@^9.0.0
+jsonwebtoken@^9.0.3
+mongoose@^9.13.6
+morgan@^1.12.1
+
+# Frontend dependencies (client/package.json)
+axios@^1.22.0
+react@^19.3.1
+react-dom@^19.3.1
+react-router-dom@^7.18.8
