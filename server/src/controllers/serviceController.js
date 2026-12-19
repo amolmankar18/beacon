@@ -48,10 +48,22 @@ exports.update = asyncHandler(async (req, res) => {
   if (!service) throw new ApiError(404, 'Service not found');
 
   const { name, description, ackTimeoutSec, escalationPolicy } = req.body;
+  const updatedPolicy = await buildPolicy(escalationPolicy);
+  const policyChanged =
+    service.escalationPolicy.length !== updatedPolicy.length ||
+    service.escalationPolicy.some(
+      (entry, index) =>
+        entry.level !== updatedPolicy[index].level ||
+        String(entry.user) !== String(updatedPolicy[index].user)
+    );
+  if (policyChanged && (await Incident.exists({ service: service._id, isOpen: true }))) {
+    throw new ApiError(409, 'Cannot change escalation policy while the service has open incidents');
+  }
+
   service.name = name;
   service.description = description ?? service.description;
   service.ackTimeoutSec = ackTimeoutSec ?? service.ackTimeoutSec;
-  service.escalationPolicy = await buildPolicy(escalationPolicy);
+  service.escalationPolicy = updatedPolicy;
   await service.save();
 
   const populated = await populatePolicy(Service.findById(service._id));
